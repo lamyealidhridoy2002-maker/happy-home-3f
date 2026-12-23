@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c2d">
+<title>Happy Home 3F | Meal Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#176b4b;--green2:#e8f5ee;--ink:#17251e;--muted:#718078;--line:#e5ece7;--bg:#f5f8f6;--card:#fff;--red:#c0392b;--amber:#9a6700;--shadow:0 8px 28px #173b2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;background:var(--green);color:white;font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#edf3ef;color:#244334}.danger{background:#fff0ee;color:var(--red)}.small{padding:6px 10px;font-size:13px}.muted{color:var(--muted)}.wrap{max-width:1180px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px;font-weight:700}.brand h1{font-size:22px;margin:0}.brand p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel,.stat,.section{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.login{max-width:420px;margin:8vh auto;padding:28px}.login h2{margin-top:0}.field{display:grid;gap:5px;margin:12px 0}.field label{font-weight:600;font-size:14px}.field input,.field select,.field textarea,input.search,select.filter{width:100%;padding:11px 12px;border:1px solid #dce6df;border-radius:10px;background:white;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}.notice{padding:10px 12px;border-radius:10px;background:#fff8e7;color:#765300;font-size:13px;margin:12px 0}.error{color:var(--red);font-size:13px;white-space:pre-wrap}.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 14px}.tab{background:#eaf0ec;color:#355344;white-space:nowrap}.tab.active{background:var(--green);color:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}.stat{padding:16px}.stat span{font-size:13px;color:var(--muted)}.stat strong{display:block;font-family:Inter,sans-serif;font-size:23px;margin-top:5px}.section{padding:18px;margin:12px 0}.section h2{font-size:19px;margin:0 0 14px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.formgrid .field{margin:0}.formgrid .wide{grid-column:1/-1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600;background:#f9fbf9}.right{text-align:right}.pill{display:inline-block;border-radius:20px;padding:3px 9px;background:var(--green2);color:var(--green);font-size:12px}.rowtools{display:flex;gap:6px;flex-wrap:wrap}.empty{text-align:center;padding:24px;color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar>*{max-width:220px}.hidden{display:none!important}.status{font-size:13px;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:760px){.wrap{padding:13px}.top{align-items:flex-start}.brand h1{font-size:19px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid,.grid2{grid-template-columns:1fr}.stat strong{font-size:20px}.actions button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="wrap">
+  <div class="panel login">
+    <div class="brand"><div class="logo">H</div><div><h1>Happy Home 3F</h1><p>Meal Management System</p></div></div>
+    <h2 style="margin-top:24px">অ্যাডমিন লগইন</h2>
+    <p class="muted">তথ্য যোগ, পরিবর্তন ও মুছতে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+    <form id="loginForm">
+      <div class="field"><label>ইমেইল</label><input id="email" type="email" required autocomplete="username" placeholder="Admin email"></div>
+      <div class="field"><label>পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password"></div>
+      <button id="loginBtn" style="width:100%">লগইন করুন</button>
+      <div id="loginError" class="error"></div>
+    </form>
+    <div class="notice">শুধু দেখার জন্য লগইন প্রয়োজন নেই। অ্যাডমিন অ্যাকাউন্ট Supabase Authentication থেকে তৈরি করতে হবে।</div>
+    <button class="secondary" style="width:100%" id="viewerBtn">শুধু দেখুন (Viewer)</button>
+  </div>
+</div>
+<div id="appView" class="wrap hidden">
+  <header class="top">
+    <div class="brand"><div class="logo">H</div><div><h1>Happy Home 3F</h1><p>Meal Management System</p></div></div>
+    <div class="actions"><span id="roleText" class="pill">Viewer</span><button id="logoutBtn" class="secondary small hidden">লগআউট</button></div>
+  </header>
+  <div id="cloudStatus" class="status">ডেটাবেজের সঙ্গে সংযোগ হচ্ছে...</div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">ড্যাশবোর্ড</button>
+    <button class="tab" data-tab="members">সদস্য</button>
+    <button class="tab" data-tab="meals">মিল</button>
+    <button class="tab" data-tab="expenses">খরচ</button>
+    <button class="tab" data-tab="payments">জমা</button>
+    <button class="tab" data-tab="reports">রিপোর্ট</button>
+  </nav>
+  <main>
+    <section id="dashboard" class="page">
+      <div class="stats">
+        <div class="stat"><span>সক্রিয় সদস্য</span><strong id="sMembers">0</strong></div>
+        <div class="stat"><span>মোট মিল</span><strong id="sMeals">0</strong></div>
+        <div class="stat"><span>মোট খরচ</span><strong id="sExpense">৳0</strong></div>
+        <div class="stat"><span>মোট জমা</span><strong id="sPayment">৳0</strong></div>
+      </div>
+      <div class="stats"><div class="stat"><span>মিল রেট</span><strong id="sRate">৳0</strong></div><div class="stat"><span>বর্তমান ব্যালেন্স</span><strong id="sBalance">৳0</strong></div><div class="stat"><span>মোট বাকি/উদ্বৃত্ত</span><strong id="sDue">৳0</strong></div><div class="stat"><span>সর্বশেষ আপডেট</span><strong style="font-size:15px" id="sUpdated">—</strong></div></div>
+      <div class="section"><h2>সদস্যভিত্তিক হিসাব</h2><div class="tablewrap"><table><thead><tr><th>সদস্য</th><th>মিল</th><th>জমা</th><th>খাবার খরচ</th><th>ব্যালেন্স</th></tr></thead><tbody id="memberSummary"></tbody></table></div></div>
+    </section>
+    <section id="members" class="page hidden">
+      <div class="section"><h2 id="memberFormTitle">নতুন সদস্য যোগ করুন</h2><form id="memberForm" class="formgrid">
+        <input type="hidden" id="memberId"><div class="field"><label>সদস্যের নাম *</label><input id="memberName" required></div><div class="field"><label>মোবাইল</label><input id="memberPhone"></div><div class="field"><label>অবস্থা</label><select id="memberActive"><option value="true">সক্রিয়</option><option value="false">নিষ্ক্রিয়</option></select></div><div class="wide"><button class="adminOnly">সেভ করুন</button><button type="button" class="secondary hidden" id="cancelMember">বাতিল</button></div>
+      </form></div>
+      <div class="section"><h2>সদস্য তালিকা</h2><input class="search" id="memberSearch" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন"><div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
+    </section>
+    <section id="meals" class="page hidden">
+      <div class="section"><h2 id="mealFormTitle">মিল যোগ করুন</h2><form id="mealForm" class="formgrid">
+        <input type="hidden" id="mealId"><div class="field"><label>তারিখ *</label><input id="mealDate" type="date" required></div><div class="field"><label>সদস্য *</label><select id="mealMember" required></select></div><div class="field"><label>মিল সংখ্যা *</label><input id="mealCount" type="number" min="0" step=".5" required value="1"></div><div class="wide"><button class="adminOnly">সেভ করুন</button><button type="button" class="secondary hidden" id="cancelMeal">বাতিল</button></div>
+      </form></div>
+      <div class="section"><h2>মিলের তালিকা</h2><div class="toolbar"><input class="search" id="mealSearch" placeholder="সদস্য খুঁজুন"><input class="filter" id="mealMonth" type="month"></div><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>মিল</th><th>কাজ</th></tr></thead><tbody id="mealsBody"></tbody></table></div></div>
+    </section>
+    <section id="expenses" class="page hidden">
+      <div class="section"><h2 id="expenseFormTitle">খরচ যোগ করুন</h2><form id="expenseForm" class="formgrid">
+        <input type="hidden" id="expenseId"><div class="field"><label>তারিখ *</label><input id="expenseDate" type="date" required></div><div class="field"><label>খরচের বিবরণ *</label><input id="expenseNote" required placeholder="যেমন: বাজার"></div><div class="field"><label>পরিমাণ (টাকা) *</label><input id="expenseAmount" type="number" min=".01" step=".01" required></div><div class="wide"><button class="adminOnly">সেভ করুন</button><button type="button" class="secondary hidden" id="cancelExpense">বাতিল</button></div>
+      </form></div>
+      <div class="section"><h2>খরচের তালিকা</h2><div class="toolbar"><input class="filter" id="expenseMonth" type="month"></div><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>পরিমাণ</th><th>কাজ</th></tr></thead><tbody id="expensesBody"></tbody></table></div></div>
+    </section>
+    <section id="payments" class="page hidden">
+      <div class="section"><h2 id="paymentFormTitle">টাকা জমা যোগ করুন</h2><form id="paymentForm" class="formgrid">
+        <input type="hidden" id="paymentId"><div class="field"><label>তারিখ *</label><input id="paymentDate" type="date" required></div><div class="field"><label>সদস্য *</label><select id="paymentMember" required></select></div><div class="field"><label>পরিমাণ (টাকা) *</label><input id="paymentAmount" type="number" min=".01" step=".01" required></div><div class="wide"><button class="adminOnly">সেভ করুন</button><button type="button" class="secondary hidden" id="cancelPayment">বাতিল</button></div>
+      </form></div>
+      <div class="section"><h2>জমার তালিকা</h2><div class="toolbar"><input class="filter" id="paymentMonth" type="month"></div><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>পরিমাণ</th><th>কাজ</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div>
+    </section>
+    <section id="reports" class="page hidden">
+      <div class="section"><h2>মাসিক রিপোর্ট</h2><div class="toolbar"><input id="reportMonth" class="filter" type="month"><button id="csvBtn" class="secondary">CSV ডাউনলোড</button><button id="printBtn" class="secondary">প্রিন্ট</button></div><div class="stats"><div class="stat"><span>মোট মিল</span><strong id="rMeals">0</strong></div><div class="stat"><span>মোট খরচ</span><strong id="rExpense">৳0</strong></div><div class="stat"><span>মোট জমা</span><strong id="rPayment">৳0</strong></div><div class="stat"><span>মিল রেট</span><strong id="rRate">৳0</strong></div></div><div id="reportContent"></div></div>
+      <div class="section adminOnly"><h2>ডেটা ব্যাকআপ</h2><p class="muted">সব তথ্য JSON ফাইলে সংরক্ষণ বা আগের ব্যাকআপ থেকে ফিরিয়ে আনুন।</p><div class="toolbar"><button id="backupBtn" class="secondary">ব্যাকআপ ডাউনলোড</button><label class="secondary" style="padding:10px 14px;border-radius:10px;cursor:pointer">ব্যাকআপ আপলোড <input id="restoreFile" type="file" accept=".json" hidden></label></div></div>
+    </section>
+  </main>
+  <div class="footer">Happy Home 3F · Meal Management</div>
+</div>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://ixbaizcsicqklbtvkbko.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3eybCHzFY-4xJKABubtj0g_fZnaStSq';
+const TABLE = 'hh3f_app_state';
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+const monthNow = () => today().slice(0,7);
+const money = n => '৳' + (Number(n)||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+const safe = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb, db={members:[],meals:[],expenses:[],payments:[]}, isAdmin=false, currentTab='dashboard';
+try { sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e) { $('cloudStatus').textContent='Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'; }
+function status(msg, bad=false){$('cloudStatus').textContent=msg;$('cloudStatus').style.color=bad?'#c0392b':'';}
+function setRole(admin){
+ isAdmin=admin;$('roleText').textContent=admin?'Admin':'Viewer';$('logoutBtn').classList.toggle('hidden',!admin);
+ document.querySelectorAll('.adminOnly').forEach(el=>el.classList.toggle('hidden',!admin));
+ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+}
+function normalize(x){return {members:Array.isArray(x?.members)?x.members:[],meals:Array.isArray(x?.meals)?x.meals:[],expenses:Array.isArray(x?.expenses)?x.expenses:[],payments:Array.isArray(x?.payments)?x.payments:[]};}
+async function load(){
+ status('ডেটাবেজ থেকে তথ্য আনা হচ্ছে...');
+ const {data,error}=await sb.from(TABLE).select('data').eq('id',1).maybeSingle();
+ if(error){status('ডেটাবেজে পড়তে সমস্যা: '+error.message,true);return false;}
+ db=normalize(data?.data);status('ডেটাবেজ সংযুক্ত · তথ্য আপডেট হয়েছে');render();return true;
+}
+async function save(){
+ if(!isAdmin){alert('তথ্য পরিবর্তনের জন্য অ্যাডমিন লগইন প্রয়োজন।');return false;}
+ status('সেভ হচ্ছে...');
+ const {error}=await sb.from(TABLE).upsert({id:1,data:db},{onConflict:'id'});
+ if(error){status('সেভ হয়নি: '+error.message,true);alert('তথ্য সেভ হয়নি। Supabase RLS/permission পরীক্ষা করতে হবে।\\n'+error.message);await load();return false;}
+ status('সফলভাবে সেভ হয়েছে');render();return true;
+}
+function memberName(id){return db.members.find(m=>String(m.id)===String(id))?.name||'সদস্য নেই';}
+function sum(a,k){return a.reduce((s,x)=>s+(Number(x[k])||0),0);}
+function mealTotal(a=db.meals){return sum(a,'count');}
+function memberStats(m){
+ const meals=sum(db.meals.filter(x=>String(x.memberId)===String(m.id)),'count');
+ const paid=sum(db.payments.filter(x=>String(x.memberId)===String(m.id)),'amount');
+ const totalMeals=mealTotal();const expenses=sum(db.expenses,'amount');const rate=totalMeals?expenses/totalMeals:0;
+ return {meals,paid,cost:meals*rate,balance:paid-meals*rate};
+}
+function render(){
+ const active=db.members.filter(m=>m.active!==false);
+ const totalMeals=mealTotal(),expenses=sum(db.expenses,'amount'),payments=sum(db.payments,'amount'),rate=totalMeals?expenses/totalMeals:0;
+ $('sMembers').textContent=active.length;$('sMeals').textContent=totalMeals;$('sExpense').textContent=money(expenses);$('sPayment').textContent=money(payments);$('sRate').textContent=money(rate);$('sBalance').textContent=money(payments-expenses);$('sDue').textContent=money(payments-expenses);$('sUpdated').textContent=new Date().toLocaleDateString('bn-BD');
+ $('memberSummary').innerHTML=active.map(m=>{const s=memberStats(m);return `<tr><td>${safe(m.name)}</td><td>${s.meals}</td><td>${money(s.paid)}</td><td>${money(s.cost)}</td><td>${money(s.balance)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">কোনো সদস্য নেই</td></tr>';
+ const q=$('memberSearch').value.toLowerCase();
+ $('membersBody').innerHTML=db.members.filter(m=>(m.name+' '+(m.phone||'')).toLowerCase().includes(q)).map(m=>`<tr><td>${safe(m.name)}</td><td>${safe(m.phone||'—')}</td><td><span class="pill">${m.active===false?'নিষ্ক্রিয়':'সক্রিয়'}</span></td><td>${isAdmin?`<div class="rowtools"><button class="small secondary" data-edit-member="${m.id}">এডিট</button><button class="small danger" data-del-member="${m.id}">মুছুন</button></div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">কোনো তথ্য নেই</td></tr>';
+ ['mealMember','paymentMember'].forEach(id=>{$(id).innerHTML='<option value="">সদস্য নির্বাচন</option>'+active.map(m=>`<option value="${safe(m.id)}">${safe(m.name)}</option>`).join('')});
+ const mm=$('mealMonth').value, mq=$('mealSearch').value.toLowerCase();
+ $('mealsBody').innerHTML=db.meals.filter(x=>(!mm||String(x.date).startsWith(mm))&&memberName(x.memberId).toLowerCase().includes(mq)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${safe(x.date)}</td><td>${safe(memberName(x.memberId))}</td><td>${x.count}</td><td>${isAdmin?`<div class="rowtools"><button class="small secondary" data-edit-meal="${x.id}">এডিট</button><button class="small danger" data-del-meal="${x.id}">মুছুন</button></div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">কোনো মিল নেই</td></tr>';
+ const em=$('expenseMonth').value;
+ $('expensesBody').innerHTML=db.expenses.filter(x=>!em||String(x.date).startsWith(em)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${safe(x.date)}</td><td>${safe(x.note)}</td><td>${money(x.amount)}</td><td>${isAdmin?`<div class="rowtools"><button class="small secondary" data-edit-expense="${x.id}">এডিট</button><button class="small danger" data-del-expense="${x.id}">মুছুন</button></div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">কোনো খরচ নেই</td></tr>';
+ const pm=$('paymentMonth').value;
+ $('paymentsBody').innerHTML=db.payments.filter(x=>!pm||String(x.date).startsWith(pm)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${safe(x.date)}</td><td>${safe(memberName(x.memberId))}</td><td>${money(x.amount)}</td><td>${isAdmin?`<div class="rowtools"><button class="small secondary" data-edit-payment="${x.id}">এডিট</button><button class="small danger" data-del-payment="${x.id}">মুছুন</button></div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">কোনো জমা নেই</td></tr>';
+ renderReport();
+}
+function switchTab(tab){currentTab=tab;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));}
+function resetForm(type){
+ const form=$(type+'Form');form.reset();$(type+'Id').value='';
+ const titles={member:'নতুন সদস্য যোগ করুন',meal:'মিল যোগ করুন',expense:'খরচ যোগ করুন',payment:'টাকা জমা যোগ করুন'};
+ $(type+'FormTitle').textContent=titles[type];$('cancel'+type[0].toUpperCase()+type.slice(1)).classList.add('hidden');
+}
+function edit(type,id){
+ const x=db[type+'s'].find(a=>String(a.id)===String(id));if(!x)return;
+ $(type+'Id').value=x.id;
+ if(type==='member'){$('memberName').value=x.name;$('memberPhone').value=x.phone||'';$('memberActive').value=String(x.active!==false);}
+ if(type==='meal'){$('mealDate').value=x.date;$('mealMember').value=x.memberId;$('mealCount').value=x.count;}
+ if(type==='expense'){$('expenseDate').value=x.date;$('expenseNote').value=x.note;$('expenseAmount').value=x.amount;}
+ if(type==='payment'){$('paymentDate').value=x.date;$('paymentMember').value=x.memberId;$('paymentAmount').value=x.amount;}
+ $(type+'FormTitle').textContent='তথ্য পরিবর্তন করুন';$('cancel'+type[0].toUpperCase()+type.slice(1)).classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function remove(type,id){
+ if(!confirm('এই তথ্যটি মুছে ফেলতে চান?'))return;
+ db[type+'s']=db[type+'s'].filter(x=>String(x.id)!==String(id));await save();
+}
+function id(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));}
+function renderReport(){
+ const m=$('reportMonth').value||monthNow(), meals=db.meals.filter(x=>String(x.date).startsWith(m)), expenses=db.expenses.filter(x=>String(x.date).startsWith(m)),payments=db.payments.filter(x=>String(x.date).startsWith(m));
+ const mt=mealTotal(meals),et=sum(expenses,'amount'),pt=sum(payments,'amount'),r=mt?et/mt:0;
+ $('rMeals').textContent=mt;$('rExpense').textContent=money(et);$('rPayment').textContent=money(pt);$('rRate').textContent=money(r);
+ $('reportContent').innerHTML=`<h3>সদস্যভিত্তিক রিপোর্ট · ${safe(m)}</h3><div class="tablewrap"><table><thead><tr><th>সদস্য</th><th>মিল</th><th>খাবার খরচ</th><th>জমা</th><th>ব্যালেন্স</th></tr></thead><tbody>${db.members.map(x=>{const mc=sum(meals.filter(a=>String(a.memberId)===String(x.id)),'count'),pc=sum(payments.filter(a=>String(a.memberId)===String(x.id)),'amount'),cost=mc*r;return `<tr><td>${safe(x.name)}</td><td>${mc}</td><td>${money(cost)}</td><td>${money(pc)}</td><td>${money(pc-cost)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function csv(){
+ const m=$('reportMonth').value||monthNow(),rows=[['তারিখ','ধরন','সদস্য/বিবরণ','পরিমাণ']];
+ db.meals.filter(x=>String(x.date).startsWith(m)).forEach(x=>rows.push([x.date,'মিল',memberName(x.memberId),x.count]));
+ db.expenses.filter(x=>String(x.date).startsWith(m)).forEach(x=>rows.push([x.date,'খরচ',x.note,x.amount]));
+ db.payments.filter(x=>String(x.date).startsWith(m)).forEach(x=>rows.push([x.date,'জমা',memberName(x.memberId),x.amount]));
+ const content='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.download=`happy-home-${m}.csv`;a.click();URL.revokeObjectURL(a.href);
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginError').textContent='লগইন হয়নি: '+error.message;return;}setRole(true);await load();});
+$('viewerBtn').onclick=async()=>{setRole(false);await load();};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();setRole(false);$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)switchTab(b.dataset.tab);};
+$('memberForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const idv=$('memberId').value;const x={id:idv||id(),name:$('memberName').value.trim(),phone:$('memberPhone').value.trim(),active:$('memberActive').value==='true'};if(!x.name)return;if(idv)db.members=db.members.map(a=>String(a.id)===idv?x:a);else db.members.push(x);if(await save())resetForm('member');};
+$('mealForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const idv=$('mealId').value,x={id:idv||id(),date:$('mealDate').value,memberId:$('mealMember').value,count:Number($('mealCount').value)};if(!x.date||!x.memberId||x.count<0)return;if(idv)db.meals=db.meals.map(a=>String(a.id)===idv?x:a);else db.meals.push(x);if(await save())resetForm('meal');};
+$('expenseForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const idv=$('expenseId').value,x={id:idv||id(),date:$('expenseDate').value,note:$('expenseNote').value.trim(),amount:Number($('expenseAmount').value)};if(!x.date||!x.note||x.amount<=0)return;if(idv)db.expenses=db.expenses.map(a=>String(a.id)===idv?x:a);else db.expenses.push(x);if(await save())resetForm('expense');};
+$('paymentForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const idv=$('paymentId').value,x={id:idv||id(),date:$('paymentDate').value,memberId:$('paymentMember').value,amount:Number($('paymentAmount').value)};if(!x.date||!x.memberId||x.amount<=0)return;if(idv)db.payments=db.payments.map(a=>String(a.id)===idv?x:a);else db.payments.push(x);if(await save())resetForm('payment');};
+['member','meal','expense','payment'].forEach(t=>$('cancel'+t[0].toUpperCase()+t.slice(1)).onclick=()=>resetForm(t));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ for(const t of ['member','meal','expense','payment']){const ed=b.getAttribute('data-edit-'+t);const del=b.getAttribute('data-del-'+t);if(ed){edit(t,ed);return;}if(del){remove(t,del);return;}}
+});
+['memberSearch','mealSearch','mealMonth','expenseMonth','paymentMonth','reportMonth'].forEach(x=>$(x).addEventListener('input',render));
+$('backupBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='happy-home-backup.json';a.click();URL.revokeObjectURL(a.href);};
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f||!isAdmin)return;try{const parsed=normalize(JSON.parse(await f.text()));if(!confirm('বর্তমান ডেটার জায়গায় ব্যাকআপের তথ্য বসবে। চালিয়ে যাবেন?'))return;db=parsed;await save();}catch(err){alert('ব্যাকআপ ফাইলটি সঠিক নয়।');}e.target.value='';};
+$('csvBtn').onclick=csv;$('printBtn').onclick=()=>window.print();
+['mealDate','expenseDate','paymentDate'].forEach(x=>$(x).value=today());
+['mealMonth','expenseMonth','paymentMonth','reportMonth'].forEach(x=>$(x).value=monthNow());
+(async()=>{
+ if(!sb){return;}
+ const {data:{session}}=await sb.auth.getSession();
+ if(session){setRole(true);await load();}else{await load();}
+ sb.auth.onAuthStateChange(async(_event,session)=>{if(session){setRole(true);await load();}else if(isAdmin){setRole(false);}});
+})();
+})();
+</script>
+</body>
+</html>
