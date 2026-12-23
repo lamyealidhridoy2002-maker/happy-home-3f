@@ -1,116 +1,294 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Happy Home 3F | Meal Management</title>
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#667085;--green:#138a58;--line:#e6ebf2;--red:#d04444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#103d2c;color:#fff;padding:22px max(18px,calc((100% - 1120px)/2));}
-header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#d2e9dc}
-main{max-width:1120px;margin:22px auto;padding:0 16px}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f7f5;
+  color:#17251f;
+}
+header{
+  background:#103b2b;
+  color:white;
+  padding:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+button{
+  padding:10px 15px;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+}
+.admin-btn{background:#147a52;color:white}
+.container{max-width:1100px;margin:25px auto;padding:15px}
+.card{
+  background:white;
+  border:1px solid #e4ebe6;
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:18px;
+}
+input,select{
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  margin:5px;
+}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#eaf6ef}
+.hidden{display:none!important}
+body.viewer-mode .admin-only{display:none!important}
+body.viewer-mode .table-actions{display:none!important}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-nav button,.btn{border:0;border-radius:10px;padding:10px 15px;background:#e5efe9;color:#14583d;font-weight:650;cursor:pointer}
-nav button.active,.btn.primary{background:var(--green);color:white}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
-.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #17203308}
-.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}
-.panel h2{font-size:18px;margin:0 0 14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}
-label{font-size:13px;color:var(--muted)}
-input,select{width:100%;padding:10px;border:1px solid #d8e0e9;border-radius:9px;font:inherit;background:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
-table{width:100%;border-collapse:collapse;margin-top:14px;min-width:520px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}
-th{color:var(--muted);font-weight:600;background:#f8fafc}
-.tablewrap{overflow:auto}
-.hidden{display:none!important}.hint{color:var(--muted);font-size:13px;line-height:1.6}
-.actions{display:flex;gap:7px}.danger{background:#fff0f0;color:var(--red)}
-.notice{background:#fff8e7;border:1px solid #f3dfaa;padding:12px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.5}
-.empty{padding:20px;text-align:center;color:var(--muted)}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}.row .field{min-width:100%}}
+nav button{background:#eaf0ec}
+nav button.active{background:#147a52;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-<header><h1>🏠 Happy Home 3F</h1><p>Meal Management System</p></header>
-<main>
-<div class="notice"><b>প্রাথমিক সংস্করণ:</b> এই ওয়েবসাইটে তথ্য আপাতত এই ব্রাউজারেই সেভ হবে। Supabase-এ যুক্ত করলে একাধিক মোবাইল/কম্পিউটার থেকে একই তথ্য ব্যবহার করা যাবে।</div>
-<nav>
-<button class="active" data-tab="dashboard">ড্যাশবোর্ড</button>
-<button data-tab="members">সদস্য</button>
-<button data-tab="meals">মিল হিসাব</button>
-<button data-tab="expenses">বাজার/খরচ</button>
-<button data-tab="payments">জমা</button>
-</nav>
-<section id="dashboard">
-<div class="grid">
-<div class="card metric"><small>সক্রিয় সদস্য</small><strong id="mCount">০</strong></div>
-<div class="card metric"><small>মোট মিল</small><strong id="mealCount">০</strong></div>
-<div class="card metric"><small>মোট খরচ</small><strong id="expenseTotal">৳০</strong></div>
-<div class="card metric"><small>মোট জমা</small><strong id="paymentTotal">৳০</strong></div>
+<body class="viewer-mode">
+
+<header>
+  <div>
+    <h2>Happy Home 3F</h2>
+    <p>Meal & Household Management</p>
+  </div>
+  <div>
+    <span id="roleLabel">Viewer Mode</span>
+    <button id="adminLoginBtn" class="admin-btn">Admin Login</button>
+    <button id="adminLogoutBtn" class="hidden">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h2>Dashboard</h2>
+  <p>Welcome to Happy Home 3F Meal Management.</p>
+  <div class="grid">
+    <div class="card">Total Members: <b id="mCount">0</b></div>
+    <div class="card">Total Meals: <b id="mealCount">0</b></div>
+    <div class="card">Total Expenses: <b id="expenseTotal">৳0</b></div>
+    <div class="card">Total Payments: <b id="paymentTotal">৳0</b></div>
+  </div>
 </div>
-<div class="panel"><h2>স্বাগতম!</h2><p class="hint">প্রথমে “সদস্য” অংশে বাসার সদস্যদের নাম যোগ করুন। এরপর প্রতিদিনের মিল, বাজার খরচ এবং জমার হিসাব লিখুন।</p><p id="balanceLine"></p></div>
+
+<nav>
+  <button onclick="showTab('members')">Members</button>
+  <button onclick="showTab('meals')">Meals</button>
+  <button onclick="showTab('expenses')">Expenses</button>
+  <button onclick="showTab('payments')">Payments</button>
+</nav>
+
+<section id="members" class="card">
+  <h3>Member Management</h3>
+  <form id="memberForm" class="admin-only">
+    <input id="memberName" placeholder="Member Name" required>
+    <input id="memberPhone" placeholder="Phone Number">
+    <button class="admin-btn">Add Member</button>
+  </form>
+  <table>
+    <thead><tr><th>Name</th><th>Phone</th><th class="table-actions">Action</th></tr></thead>
+    <tbody id="memberRows"></tbody>
+  </table>
 </section>
-<section id="members" class="hidden">
-<div class="panel"><h2>নতুন সদস্য যোগ করুন</h2>
-<form id="memberForm" class="row">
-<div class="field"><label>সদস্যের নাম</label><input id="memberName" required placeholder="নাম লিখুন"></div>
-<div class="field"><label>মোবাইল নম্বর (ঐচ্ছিক)</label><input id="memberPhone" placeholder="01XXXXXXXXX"></div>
-<button class="btn primary">সদস্য যোগ করুন</button>
-</form>
-<div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody id="memberRows"></tbody></table></div>
-</div></section>
-<section id="meals" class="hidden">
-<div class="panel"><h2>দৈনিক মিল এন্ট্রি</h2>
-<form id="mealForm" class="row">
-<div class="field"><label>সদস্য</label><select id="mealMember" required></select></div>
-<div class="field"><label>তারিখ</label><input id="mealDate" type="date" required></div>
-<div class="field"><label>সকাল</label><input id="breakfast" type="number" min="0" step=".5" value="0"></div>
-<div class="field"><label>দুপুর</label><input id="lunch" type="number" min="0" step=".5" value="1"></div>
-<div class="field"><label>রাত</label><input id="dinner" type="number" min="0" step=".5" value="1"></div>
-<button class="btn primary">মিল সেভ করুন</button>
-</form><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>সকাল</th><th>দুপুর</th><th>রাত</th><th>মোট</th></tr></thead><tbody id="mealRows"></tbody></table></div>
-</div></section>
-<section id="expenses" class="hidden"><div class="panel"><h2>বাজার ও অন্যান্য খরচ</h2>
-<form id="expenseForm" class="row"><div class="field"><label>খরচের বিবরণ</label><input id="expenseTitle" required placeholder="যেমন: চাল, ডাল, সবজি"></div><div class="field"><label>টাকা (৳)</label><input id="expenseAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>তারিখ</label><input id="expenseDate" type="date" required></div><button class="btn primary">খরচ যোগ করুন</button></form>
-<div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>টাকা</th><th>কাজ</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div></section>
-<section id="payments" class="hidden"><div class="panel"><h2>সদস্যের টাকা জমা</h2>
-<form id="paymentForm" class="row"><div class="field"><label>সদস্য</label><select id="paymentMember" required></select></div><div class="field"><label>টাকা (৳)</label><input id="paymentAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>তারিখ</label><input id="paymentDate" type="date" required></div><div class="field"><label>নোট (ঐচ্ছিক)</label><input id="paymentNote"></div><button class="btn primary">জমা যোগ করুন</button></form>
-<div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>নোট</th><th>টাকা</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div></section>
-<p class="hint">পরামর্শ: এই ডেমোতে তথ্য একই ব্রাউজারে থাকবে। ব্রাউজারের ডেটা মুছে ফেললে তথ্য হারাতে পারে।</p>
-</main>
+
+<section id="meals" class="card hidden">
+  <h3>Daily Meal Entry</h3>
+  <form id="mealForm" class="admin-only">
+    <select id="mealMember" required></select>
+    <input type="date" id="mealDate" required>
+    <input type="number" id="breakfast" min="0" value="0" placeholder="Breakfast">
+    <input type="number" id="lunch" min="0" value="0" placeholder="Lunch">
+    <input type="number" id="dinner" min="0" value="0" placeholder="Dinner">
+    <button class="admin-btn">Save Meal</button>
+  </form>
+  <table>
+    <thead><tr><th>Date</th><th>Member</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr></thead>
+    <tbody id="mealRows"></tbody>
+  </table>
+</section>
+
+<section id="expenses" class="card hidden">
+  <h3>Market Expenses</h3>
+  <form id="expenseForm" class="admin-only">
+    <input id="expenseTitle" placeholder="Expense Details" required>
+    <input id="expenseAmount" type="number" min="0" placeholder="Amount" required>
+    <input id="expenseDate" type="date" required>
+    <button class="admin-btn">Add Expense</button>
+  </form>
+  <table>
+    <thead><tr><th>Date</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody id="expenseRows"></tbody>
+  </table>
+</section>
+
+<section id="payments" class="card hidden">
+  <h3>Member Payments</h3>
+  <form id="paymentForm" class="admin-only">
+    <select id="paymentMember" required></select>
+    <input id="paymentAmount" type="number" min="0" placeholder="Amount" required>
+    <input id="paymentDate" type="date" required>
+    <button class="admin-btn">Add Payment</button>
+  </form>
+  <table>
+    <thead><tr><th>Member</th><th>Date</th><th>Amount</th></tr></thead>
+    <tbody id="paymentRows"></tbody>
+  </table>
+</section>
+
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-const today=new Date().toISOString().slice(0,10);
-['mealDate','expenseDate','paymentDate'].forEach(id=>$(id).value=today);
-let db;try{db=JSON.parse(localStorage.getItem('hh3f_data'))||{members:[],meals:[],expenses:[],payments:[]}}catch(e){db={members:[],meals:[],expenses:[],payments:[]}}
-const save=()=>{localStorage.setItem('hh3f_data',JSON.stringify(db));render()};
-const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
-const bn=n=>Number(n||0).toLocaleString('bn-BD',{maximumFractionDigits:2});
-function memberName(id){return db.members.find(m=>m.id===id)?.name||'সদস্য নেই'}
-function render(){
-$('mCount').textContent=bn(db.members.filter(m=>m.active).length);
-$('mealCount').textContent=bn(db.meals.reduce((s,m)=>s+Number(m.b)+Number(m.l)+Number(m.d),0));
-$('expenseTotal').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));
-$('paymentTotal').textContent=money(db.payments.reduce((s,x)=>s+x.amount,0));
-$('balanceLine').textContent='মোট জমা − মোট খরচ: '+money(db.payments.reduce((s,x)=>s+x.amount,0)-db.expenses.reduce((s,x)=>s+x.amount,0));
-$('memberRows').innerHTML=db.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.phone||'—')}</td><td>${m.active?'সক্রিয়':'বন্ধ'}</td><td><button class="btn danger" onclick="removeMember('${m.id}')">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">এখনো কোনো সদস্য যোগ করা হয়নি</td></tr>';
-const opts=db.members.filter(m=>m.active).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
-['mealMember','paymentMember'].forEach(id=>$(id).innerHTML=opts||'<option value="">আগে সদস্য যোগ করুন</option>');
-$('mealRows').innerHTML=db.meals.slice().reverse().map(m=>`<tr><td>${m.date}</td><td>${esc(memberName(m.member))}</td><td>${bn(m.b)}</td><td>${bn(m.l)}</td><td>${bn(m.d)}</td><td>${bn(Number(m.b)+Number(m.l)+Number(m.d))}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">মিলের তথ্য নেই</td></tr>';
-$('expenseRows').innerHTML=db.expenses.slice().reverse().map((x,i)=>`<tr><td>${x.date}</td><td>${esc(x.title)}</td><td>${money(x.amount)}</td><td><button class="btn danger" onclick="removeItem('expenses',${db.expenses.length-1-i})">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">খরচের তথ্য নেই</td></tr>';
-$('paymentRows').innerHTML=db.payments.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(memberName(x.member))}</td><td>${esc(x.note||'—')}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">জমার তথ্য নেই</td></tr>';
+const ADMIN_PASSWORD="123456";
+let isAdmin=false;
+
+let db=JSON.parse(localStorage.getItem("happyHome3F")||'{"members":[],"meals":[],"expenses":[],"payments":[]}');
+
+function save(){
+  if(!isAdmin)return alert("Admin access required!");
+  localStorage.setItem("happyHome3F",JSON.stringify(db));
+  render();
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.removeMember=id=>{if(confirm('এই সদস্যকে মুছে ফেলবেন?')){db.members=db.members.filter(m=>m.id!==id);save()}};
-window.removeItem=(key,i)=>{if(confirm('এই তথ্য মুছে ফেলবেন?')){db[key].splice(i,1);save()}};
-$('memberForm').onsubmit=e=>{e.preventDefault();db.members.push({id:crypto.randomUUID(),name:$('memberName').value.trim(),phone:$('memberPhone').value.trim(),active:true});e.target.reset();save()};
-$('mealForm').onsubmit=e=>{e.preventDefault();const m={member:$('mealMember').value,date:$('mealDate').value,b:Number($('breakfast').value),l:Number($('lunch').value),d:Number($('dinner').value)};const old=db.meals.findIndex(x=>x.member===m.member&&x.date===m.date);if(old>=0){if(!confirm('এই সদস্যের এই তারিখের মিল আগে আছে। আপডেট করবেন?'))return;db.meals[old]=m}else db.meals.push(m);save()};
-$('expenseForm').onsubmit=e=>{e.preventDefault();db.expenses.push({title:$('expenseTitle').value.trim(),amount:Number($('expenseAmount').value),date:$('expenseDate').value});e.target.reset();$('expenseDate').value=today;save()};
-$('paymentForm').onsubmit=e=>{e.preventDefault();db.payments.push({member:$('paymentMember').value,amount:Number($('paymentAmount').value),date:$('paymentDate').value,note:$('paymentNote').value.trim()});e.target.reset();$('paymentDate').value=today;save()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab))});
+
+function setAdmin(value){
+  isAdmin=value;
+  document.body.classList.toggle("viewer-mode",!value);
+  document.getElementById("roleLabel").textContent=value?"Admin Mode":"Viewer Mode";
+  document.getElementById("adminLoginBtn").classList.toggle("hidden",value);
+  document.getElementById("adminLogoutBtn").classList.toggle("hidden",!value);
+}
+
+document.getElementById("adminLoginBtn").onclick=()=>{
+  const pass=prompt("Enter Admin Password:");
+  if(pass===ADMIN_PASSWORD){
+    setAdmin(true);
+    alert("Admin Login Successful!");
+  }else if(pass!==null){
+    alert("Wrong Password!");
+  }
+};
+
+document.getElementById("adminLogoutBtn").onclick=()=>setAdmin(false);
+
+function showTab(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function options(){
+  const html=db.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+  document.getElementById("mealMember").innerHTML=html;
+  document.getElementById("paymentMember").innerHTML=html;
+}
+
+function render(){
+  options();
+
+  document.getElementById("mCount").textContent=db.members.length;
+  document.getElementById("mealCount").textContent=db.meals.reduce((s,m)=>s+m.b+m.l+m.d,0);
+
+  document.getElementById("expenseTotal").textContent="৳"+db.expenses.reduce((s,x)=>s+x.amount,0);
+  document.getElementById("paymentTotal").textContent="৳"+db.payments.reduce((s,x)=>s+x.amount,0);
+
+  document.getElementById("memberRows").innerHTML=db.members.map(m=>`
+    <tr>
+      <td>${m.name}</td>
+      <td>${m.phone||"-"}</td>
+      <td class="table-actions">
+        <button onclick="deleteMember('${m.id}')">Delete</button>
+      </td>
+    </tr>`).join("");
+
+  document.getElementById("mealRows").innerHTML=db.meals.map(m=>`
+    <tr>
+      <td>${m.date}</td>
+      <td>${db.members.find(x=>x.id===m.member)?.name||"-"}</td>
+      <td>${m.b}</td><td>${m.l}</td><td>${m.d}</td>
+    </tr>`).join("");
+
+  document.getElementById("expenseRows").innerHTML=db.expenses.map(x=>`
+    <tr><td>${x.date}</td><td>${x.title}</td><td>৳${x.amount}</td></tr>
+  `).join("");
+
+  document.getElementById("paymentRows").innerHTML=db.payments.map(x=>`
+    <tr>
+      <td>${db.members.find(m=>m.id===x.member)?.name||"-"}</td>
+      <td>${x.date}</td><td>৳${x.amount}</td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("memberForm").onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin)return alert("Admin only!");
+  db.members.push({
+    id:Date.now().toString(),
+    name:document.getElementById("memberName").value,
+    phone:document.getElementById("memberPhone").value
+  });
+  e.target.reset();
+  save();
+};
+
+document.getElementById("mealForm").onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin)return alert("Admin only!");
+  db.meals.push({
+    member:document.getElementById("mealMember").value,
+    date:document.getElementById("mealDate").value,
+    b:+document.getElementById("breakfast").value,
+    l:+document.getElementById("lunch").value,
+    d:+document.getElementById("dinner").value
+  });
+  save();
+};
+
+document.getElementById("expenseForm").onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin)return alert("Admin only!");
+  db.expenses.push({
+    title:document.getElementById("expenseTitle").value,
+    amount:+document.getElementById("expenseAmount").value,
+    date:document.getElementById("expenseDate").value
+  });
+  e.target.reset();
+  save();
+};
+
+document.getElementById("paymentForm").onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin)return alert("Admin only!");
+  db.payments.push({
+    member:document.getElementById("paymentMember").value,
+    amount:+document.getElementById("paymentAmount").value,
+    date:document.getElementById("paymentDate").value
+  });
+  e.target.reset();
+  save();
+};
+
+function deleteMember(id){
+  if(!isAdmin)return alert("Admin only!");
+  if(confirm("Delete this member?")){
+    db.members=db.members.filter(m=>m.id!==id);
+    save();
+  }
+}
+
+setAdmin(false);
 render();
 </script>
-</body></html>
+</body>
+</html>
